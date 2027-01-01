@@ -26,6 +26,7 @@
   label { display: block; font-weight: 700; margin: 26px 0 6px; }
   form { max-width: 440px; } form label { margin: 18px 0 6px; } form input { width: 100%; } form button:not(.plain) { width: 100%; margin-top: 20px; }
   .links { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .open { margin: 20px 0 24px; } .open a { display: inline-block; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 13px 24px; border-radius: 10px; } .open a:hover { background: #43306b; }
   .hint { color: var(--soft); font-size: 16px; margin: 6px 0 0; }
   .buy { list-style: none; margin: 26px 0 0; padding: 0; } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 20px; border-top: 1px solid #d9d3e4; padding: 16px 0; } .buy b { font-size: 20px; } .buy span { color: var(--soft); } .buy i { font: 400 24px/1.2 var(--display); }
   .buy a { grid-column: 2; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 10px; text-align: center; } .buy a:hover { background: #43306b; }
@@ -61,6 +62,7 @@
     <h1 id="title">Your plan</h1>
     <p class="who">Signed in as <b id="who"></b></p>
     <div id="plans"></div>
+    <div class="open"><a href="http://127.0.0.1:8765/">Change my location</a><p class="hint">This opens the Glitch app on your Mac. If the page doesn’t load, open Glitch from your Applications folder first.</p></div>
     <p id="manage" hidden><a id="manageLink">Change or cancel your plan</a></p>
     <div id="shop" hidden>
       <h2>Choose a plan</h2>
@@ -161,8 +163,8 @@
         el.className = "plan" + (live ? "" : " over"); h.textContent = name; t.textContent = text; el.append(h, t); return el;
       };
       $("title").textContent = "Your plan";
-      if (access.owner) $("plans").append(box("Owner", "Everything is unlocked, with nothing to pay. Sign in to the Glitch app with this email and password."));
-      else if (!access.full) $("plans").append(box("Free", access.free_left ? "1 free move left. Sign in to the Glitch app to use it." : "You’ve used your free move. Choose a plan to keep moving."));
+      if (access.owner) $("plans").append(box("Owner", "Everything is unlocked, with nothing to pay."));
+      else if (!access.full) $("plans").append(box("Free", access.free_left ? "1 free move left." : "You’ve used your free move. Choose a plan to keep moving."));
       data.map(card).sort((a, b) => b.live - a.live).forEach(c => $("plans").append(c.el));
       $("manage").hidden = !MANAGE_URL || !data.length;
       if (MANAGE_URL) $("manageLink").href = MANAGE_URL;
