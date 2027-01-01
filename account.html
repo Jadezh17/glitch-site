@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ghost.svg">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 <style>
   main { padding-top: clamp(16px, 3vw, 40px); }
   .pair { gap: 40px var(--gap); align-items: stretch; }
@@ -19,19 +19,19 @@
   button { font: inherit; font-weight: 700; cursor: pointer; color: #fff; background: var(--ink); border: 0; border-radius: 10px; padding: 12px 24px; min-height: 52px; }
   button:hover { background: #43306b; } button:disabled { opacity: .65; cursor: default; } #go { width: 100%; margin-top: 22px; }
   button.plain { color: var(--ink); background: none; padding: 0; min-height: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .links { display: flex; justify-content: space-between; gap: 0 20px; flex-wrap: wrap; margin-top: 8px; }
-  .hint { color: var(--soft); font-size: 16px; margin-top: 8px; }
-  #msg:not(:empty) { margin-top: 16px; padding: 13px 16px; background: var(--tint); border-radius: 10px; font-weight: 600; }
+  .links { margin-top: 16px; } #passRow { display: grid; grid-template-columns: 1fr auto; } #passRow input, .hint { grid-column: 1 / -1; } #forgot { grid-area: 1 / 2; min-height: 0; font-size: 17px; margin-bottom: 6px; }
+  .hint { color: var(--soft); font-size: 17px; margin-top: 8px; }
+  .note:not(:empty) { margin-top: 20px; padding: 13px 16px; background: #eeebf6; color: var(--ink); border-radius: 10px; font-weight: 600; }
   .plan { background: var(--tint); border-radius: 12px; padding: 18px 20px; margin-top: 22px; } .plan + .plan { margin-top: 10px; }
   .plan.over { background: none; border: 1px solid var(--rule); } .plan p { color: var(--soft); }
   .who { overflow-wrap: anywhere; } .open { margin-top: 22px; } #manage { margin-top: 18px; } #outBtn { margin-top: 14px; }
   /* right side: a pink map when there's nothing to choose, the plans when there is */
-  .panel { background: var(--pink); border-radius: 20px; min-height: 480px; padding: 36px 40px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .panel { background: var(--pink); border-radius: 20px; min-height: 520px; padding: 36px 40px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
   .panel p { margin-top: 10px; max-width: 34ch; }
-  .panel .map { position: relative; margin: auto -40px -36px; aspect-ratio: 1800 / 1000; } .panel .map > img:first-child { position: absolute; inset: 0; width: 100%; filter: brightness(0) invert(1); opacity: .75; }
+  .panel .map { position: relative; margin: auto -40px -36px; top: 12px; aspect-ratio: 1800 / 1000; } .panel .map > img:first-child { position: absolute; inset: 0; width: 100%; filter: brightness(0) invert(1); opacity: .75; }
   .panel .map > img:last-child { position: absolute; width: 74px; left: 82%; top: 56%; transform: translate(-50%, -50%); }
   #shop { padding-block: clamp(0px, 1.6vw, 24px); } #shopText { margin-top: 10px; color: var(--soft); }
-  .buy { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 2px solid var(--ink); } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 20px; border-top: 2px solid var(--ink); padding: 16px 0; } .buy b { font-size: 19px; } .buy span { color: var(--soft); } .buy i { font: 400 24px/1.2 var(--display); }
+  .buy { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 1px solid var(--line); } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 20px; border-top: 1px solid var(--line); padding: 16px 0; } .buy b { font-size: 20px; } .buy span { color: var(--soft); } .buy i { font-style: normal; font-weight: 700; font-size: 24px; }
   .buy a { background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 9px 18px; border-radius: 10px; } .buy a:hover { background: #43306b; }
   @media (max-width: 860px) { .me { max-width: none; } .panel { min-height: 0; padding: 28px 24px; } .panel .map { margin: 20px -24px -28px; } }
 </style>
@@ -45,16 +45,18 @@
   <section id="out" hidden>
     <h1 id="formTitle">Sign in</h1>
     <p id="formText"></p>
+    <p class="note" id="msg" role="status"></p>
     <form id="form">
       <div id="emailRow"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
-      <div id="passRow"><label for="pass" id="passLabel">Password</label><input id="pass" type="password" autocomplete="current-password" required><p class="hint" id="passHint" hidden>At least 8 characters.</p></div>
+      <div id="passRow"><label for="pass" id="passLabel">Password</label><input id="pass" type="password" autocomplete="current-password" required><p class="hint" id="passHint" hidden>At least 8 characters.</p><button type="button" class="plain" id="forgot">Forgot password?</button></div>
       <button id="go">Sign in</button>
-      <div class="links"><button type="button" class="plain" id="swap">Create an account</button><button type="button" class="plain" id="forgot">Forgot password?</button></div>
+      <p class="links"><span id="swapText"></span> <button type="button" class="plain" id="swap"></button></p>
     </form>
   </section>
 
   <section id="in" hidden>
     <h1 id="title">Your plan</h1>
+    <p class="note" id="msgIn" role="status"></p>
     <p class="who">Signed in as <b id="who"></b></p>
     <div id="plans"></div>
     <div class="open"><a class="btn" href="download.html">Download Glitch for Mac</a><p class="hint">You change your location in the Mac app, with your iPhone plugged in. Already have it? Open it from your Applications folder, or <a class="text" href="http://127.0.0.1:8765/">go to Glitch on this Mac</a>.</p></div>
@@ -62,11 +64,10 @@
     <button class="plain" id="outBtn">Sign out</button>
   </section>
 
-  <p id="msg" role="status"></p>
 </div>
 <aside class="panel" id="panel">
   <h2 id="panelTitle">Your first move is free</h2>
-  <p id="panelText">Create an account, download the Mac app and send your iPhone anywhere.</p>
+  <p id="panelText">No card needed.</p>
   <div class="map" aria-hidden="true"><img src="assets/world-pink.svg" alt=""><img src="assets/ghost.svg" alt=""></div>
 </aside>
 <section id="shop" hidden>
@@ -95,7 +96,7 @@
   const show = id => { ["loading", "out", "in"].forEach(x => $(x).hidden = x !== id); side(false); };
   // the right side shows the plans, or the pink map when there's nothing to choose
   const side = shop => { $("shop").hidden = !shop; $("panel").hidden = shop; };
-  const say = t => $("msg").textContent = t || "";
+  const say = t => { $("msg").textContent = $("msgIn").textContent = t || ""; };
   const day = iso => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
   const OFFLINE = "Can’t reach the sign-in service. Check your connection and try again.";
 
@@ -124,21 +125,21 @@
 
   // one form, four jobs
   const MODES = {
-    signin: { title: "Sign in", text: "See your plan, or get one.", go: "Sign in", swap: "Create an account" },
-    signup: { title: "Create your account", text: "Your first move is free. No card needed.", go: "Create account", swap: "I already have an account" },
-    forgot: { title: "Reset your password", text: "We’ll email you a link to choose a new one.", go: "Email me a link", swap: "Back to sign in" },
-    reset: { title: "Choose a new password", text: "You’ll use it here and in the Glitch app.", go: "Save password", swap: "" },
+    signin: { title: "Sign in", text: "Use the email you signed up with.", go: "Sign in", ask: "New to Glitch?", swap: "Create an account" },
+    signup: { title: "Create your account", text: "You can use the same account in the Mac app.", go: "Create account", ask: "Already have an account?", swap: "Sign in" },
+    forgot: { title: "Reset your password", text: "We’ll email you a link to choose a new one.", go: "Email me a link", ask: "Remembered it?", swap: "Sign in" },
+    reset: { title: "Choose a new password", text: "You’ll use it here and in the Glitch app.", go: "Save password", ask: "", swap: "" },
   };
   let mode = "signin";
   function setMode(m) {
     mode = m; say("");
     const t = MODES[m], fresh = m === "signup" || m === "reset";
     $("formTitle").textContent = t.title; $("formText").textContent = t.text; $("go").textContent = t.go;
-    $("swap").textContent = t.swap; $("swap").hidden = !t.swap; $("forgot").hidden = m !== "signin";
+    $("swap").textContent = t.swap; $("swapText").textContent = t.ask; $("swap").hidden = !t.swap; $("forgot").hidden = m !== "signin";
     $("emailRow").hidden = m === "reset"; $("email").required = m !== "reset";
     $("passRow").hidden = m === "forgot"; $("pass").required = m !== "forgot"; $("pass").value = "";
     $("pass").minLength = fresh ? 8 : 0; $("pass").autocomplete = fresh ? "new-password" : "current-password"; $("passHint").hidden = !fresh;
-    $("panelTitle").textContent = "Your first move is free"; $("panelText").textContent = "Create an account, download the Mac app and send your iPhone anywhere.";
+    $("panelTitle").textContent = "Your first move is free"; $("panelText").textContent = "No card needed.";
     show("out");
   }
   ["email", "pass"].forEach(id => $(id).addEventListener("input", () => say("")));  // an old message shouldn't sit beside new details
@@ -174,7 +175,7 @@
       data.map(card).sort((a, b) => b.live - a.live).forEach(c => $("plans").append(c.el));
       $("manage").hidden = !MANAGE_URL || !data.length;
       if (MANAGE_URL) $("manageLink").href = MANAGE_URL;
-      if (access.full) { $("panelTitle").textContent = "Where to next?"; $("panelText").textContent = "Open Glitch on your Mac, pick a place, and your iPhone will be there."; return; }
+      if (access.full) { $("panelTitle").textContent = "Where to next?"; $("panelText").textContent = "Open Glitch on your Mac and pick a place."; return; }
 
       const open = PLANS.some(p => p.checkout);
       $("shopText").textContent = open ? "Every plan has unlimited moves and schedules." : "Every plan has unlimited moves and schedules. Plans aren’t on sale yet, so you can’t buy one today.";
