@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your plan: Glitch</title>
+<meta name="claude:search" content="Account page for the Glitch Mac app. Sign in with an emailed link, no password, and see your plan, its status and when it renews or ends. Pale pink with a ghost.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/ghost.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+  :root { color-scheme: light; --pink: #ffd0e8; --ink: #1f0d3d; --blue: #d3f1fa; --soft: #43345f; --display: "Dela Gothic One", "Arial Black", sans-serif; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--pink); color: var(--ink); font: 18px/1.6 "Hanken Grotesk", system-ui, sans-serif; }
+  header, main { width: 100%; max-width: 760px; margin-inline: auto; padding-inline: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 24px/1 var(--display); color: inherit; text-decoration: none; padding-block: 6px; }
+  .brand img { width: 38px; height: 38px; }
+  main { padding-block: clamp(28px, 7vh, 80px) 64px; }
+  h1 { font: 400 clamp(34px, 6vw, 56px)/1.08 var(--display); margin: 0 0 14px; text-wrap: balance; }
+  p { margin: 0 0 16px; max-width: 60ch; }
+  a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  label { display: block; font-weight: 700; margin: 26px 0 6px; }
+  .row { display: flex; gap: 10px; max-width: 560px; }
+  input { flex: 1; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 11px 14px; min-height: 52px; }
+  button { font: inherit; font-weight: 700; cursor: pointer; color: #fff; background: var(--ink); border: 2px solid var(--ink); padding: 10px 20px; min-height: 52px; }
+  button:hover { background: #43306b; } button:disabled { opacity: .65; cursor: default; }
+  button.plain { color: var(--ink); background: none; border: 0; padding: 10px 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  #msg { margin-top: 16px; font-weight: 600; min-height: 1.6em; }
+  .plan { background: #fff; border: 2px solid var(--ink); padding: 22px 24px; margin: 0 0 16px; }
+  .plan h2 { font: 400 clamp(28px, 4.6vw, 42px)/1.1 var(--display); margin: 0 0 6px; } .plan p { margin: 0; }
+  .plan.over { background: none; }
+  .who { color: var(--soft); overflow-wrap: anywhere; }
+  @media (max-width: 480px) { .row { flex-direction: column; } .row input { flex: none; } }
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="assets/ghost.svg" alt="">Glitch</a></header>
+<main>
+  <section id="loading"><p role="status">Checking if you’re signed in…</p></section>
+
+  <section id="out" hidden>
+    <h1>See your plan</h1>
+    <p>Enter the email you used to buy Glitch. We’ll send you a link that signs you in, so there’s no password to remember.</p>
+    <form id="form">
+      <label for="email">Email</label>
+      <div class="row"><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><button id="sendBtn">Email me a link</button></div>
+    </form>
+  </section>
+
+  <section id="in" hidden>
+    <h1 id="title">Your plan</h1>
+    <p class="who">Signed in as <b id="who"></b></p>
+    <div id="plans"></div>
+    <p id="manage" hidden><a id="manageLink">Change or cancel your plan</a></p>
+    <button class="plain" id="outBtn">Sign out</button>
+  </section>
+
+  <p id="msg" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script>
+{
+  // Both values are meant to be public: the database only ever shows people their own plan.
+  const SUPABASE_URL = "https://ebsfwqxhorscirqfjohd.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_l1CYh-QxcKEYI_9dNWZA3g_KCORWa6M";
+  const MANAGE_URL = ""; // your Lemon Squeezy customer portal, e.g. https://yourstore.lemonsqueezy.com/billing
+
+  const $ = id => document.getElementById(id);
+  const show = id => ["loading", "out", "in"].forEach(x => $(x).hidden = x !== id);
+  const say = t => $("msg").textContent = t || "";
+  const day = iso => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+  const OFFLINE = "Can’t reach the sign-in service. Check your connection and try again.";
+
+  // What each Lemon Squeezy status means to the person paying
+  function describe(p) {
+    const ended = p.ends_at && new Date(p.ends_at) < new Date();
+    if (p.status === "refunded") return [false, "Refunded."];
+    if (p.status === "expired" || (p.status === "cancelled" && ended)) return [false, p.ends_at ? `Ended on ${day(p.ends_at)}.` : "Ended."];
+    if (p.status === "cancelled") return [true, p.ends_at ? `Cancelled. You can keep using it until ${day(p.ends_at)}.` : "Cancelled."];
+    if (p.status === "past_due") return [true, "Your last payment didn’t go through. Update your card to keep your plan."];
+    if (p.status === "unpaid") return [false, "Stopped, because the payment didn’t go through."];
+    if (p.status === "paused") return [true, "Paused. You won’t be charged while it’s paused."];
+    if (p.status === "on_trial") return [true, p.renews_at ? `Free trial until ${day(p.renews_at)}.` : "Free trial."];
+    if (p.status === "active") return [true, p.renews_at ? `Active. Renews on ${day(p.renews_at)}.` : "Active. Yours to keep, with nothing more to pay."];
+    return [false, "Payment not complete."];
+  }
+
+  function card(p) {
+    const [live, text] = describe(p), el = document.createElement("article");
+    el.className = "plan" + (live ? "" : " over");
+    const h = document.createElement("h2"), t = document.createElement("p");
+    h.textContent = p.plan; t.textContent = text + (p.test_mode ? " (Test purchase)" : "");
+    el.append(h, t);
+    return { live, el };
+  }
+
+  if (!window.supabase) { show("out"); $("sendBtn").disabled = true; say(OFFLINE); }
+  else {
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function render(session) {
+      if (!session) return show("out");
+      $("who").textContent = session.user.email;
+      const { data, error } = await db.from("purchases").select("plan,status,renews_at,ends_at,purchased_at,test_mode").order("purchased_at", { ascending: false });
+      show("in");
+      $("plans").textContent = "";
+      if (error) { $("title").textContent = "Your plan"; return say("Couldn’t load your plan. Refresh the page to try again."); }
+      const cards = data.map(card).sort((a, b) => b.live - a.live);
+      $("title").textContent = cards.some(c => c.live) ? "Your plan" : "No active plan";
+      cards.forEach(c => $("plans").append(c.el));
+      if (!cards.length) {
+        const p = document.createElement("p");
+        p.textContent = "We can’t find a purchase for this email. If you bought Glitch with a different one, sign out and use that instead.";
+        $("plans").append(p);
+      }
+      $("manage").hidden = !MANAGE_URL || !cards.length;
+      if (MANAGE_URL) $("manageLink").href = MANAGE_URL;
+    }
+
+    $("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = $("email").value.trim();
+      $("sendBtn").disabled = true; say("Sending…");
+      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+      $("sendBtn").disabled = false;
+      if (!error) say(`Check ${email} for your sign-in link. Open it on this device.`);
+      else if (error.status === 429) say("Too many tries. Wait a few minutes, then ask for a new link.");
+      else say(error.status ? "Couldn’t send the link. Check the email address and try again." : OFFLINE);
+    });
+    $("outBtn").addEventListener("click", async () => { await db.auth.signOut({ scope: "local" }); say("You’re signed out."); show("out"); });
+
+    const linkFailed = /error_code=|error=/.test(location.hash);
+    db.auth.getSession().then(({ data }) => {
+      if (linkFailed && !data.session) { say("That link has expired or was already used. Ask for a new one."); history.replaceState(null, "", location.pathname); }
+      return render(data.session);
+    }).catch(() => { show("out"); say(OFFLINE); });
+  }
+}
+</script>
+</body>
+</html>
