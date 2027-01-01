@@ -4,47 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your plan: Glitch</title>
-<meta name="claude:search" content="Account page for the Glitch Mac app. Create an account, sign in, see your plan and choose Monthly, Yearly or Lifetime. White with a pink strip and a ghost.">
+<meta name="claude:search" content="Account page for the Glitch Mac app. Create an account, sign in, see your plan and choose Monthly, Yearly or Lifetime. White, with a pink map panel.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ghost.svg">
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css?v=1">
 <style>
-  :root { color-scheme: light; --ink: #1f0d3d; --blue: #d3f1fa; --soft: #43345f; --display: "Dela Gothic One", "Arial Black", sans-serif; }
-  * { box-sizing: border-box; min-width: 0; }
-  [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #fff; color: var(--ink); font: 18px/1.6 "Hanken Grotesk", system-ui, sans-serif; }
-  main { width: 100%; max-width: 760px; margin-inline: auto; padding-inline: 20px; }
-  header { background: #ffd0e8; padding-inline: max(20px, calc((100% - 720px) / 2)); }
-  header { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 24px/1 var(--display); color: inherit; text-decoration: none; padding-block: 6px; }
-  .brand img { width: 38px; height: 38px; }
-  main { padding-block: clamp(28px, 7vh, 80px) 64px; }
-  h1 { font: 400 clamp(34px, 6vw, 56px)/1.08 var(--display); margin: 0 0 14px; text-wrap: balance; }
-  p { margin: 0 0 16px; max-width: 60ch; text-wrap: pretty; }
-  a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  label { display: block; font-weight: 700; margin: 26px 0 6px; }
-  form { max-width: 440px; } form label { margin: 18px 0 6px; } form input { width: 100%; } form button:not(.plain) { width: 100%; margin-top: 20px; }
-  .links { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
-  .open { margin: 20px 0 24px; } .open > a { display: inline-block; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 13px 24px; border-radius: 10px; } .open > a:hover { background: #43306b; }
-  .hint { color: var(--soft); font-size: 16px; margin: 6px 0 0; }
-  .buy { list-style: none; margin: 26px 0 0; padding: 0; } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 20px; border-top: 1px solid #d9d3e4; padding: 16px 0; } .buy b { font-size: 20px; } .buy span { color: var(--soft); } .buy i { font: 400 24px/1.2 var(--display); }
-  .buy a { grid-column: 2; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 10px; text-align: center; } .buy a:hover { background: #43306b; }
-  #shop h2 { font: 400 clamp(24px, 3.6vw, 32px)/1.15 var(--display); margin: 40px 0 6px; }
-  input { caret-color: var(--ink); flex: 1; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid #a79bbb; border-radius: 10px; padding: 11px 14px; min-height: 52px; }
-  button { font: inherit; font-weight: 700; cursor: pointer; color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 10px 20px; min-height: 52px; }
-  button:hover { background: #43306b; } button:disabled { opacity: .65; cursor: default; }
-  button.plain { color: var(--ink); background: none; border: 0; padding: 10px 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  #msg { margin-top: 16px; font-weight: 600; min-height: 1.6em; }
-  .plan { background: #f6f5f9; border: 0; border-radius: 12px; padding: 22px 24px; margin: 0 0 16px; }
-  .plan h2 { font: 400 clamp(28px, 4.6vw, 42px)/1.1 var(--display); margin: 0 0 6px; } .plan p { margin: 0; }
-  .plan.over { background: none; border: 1px solid #d9d3e4; }
-  .who { color: var(--soft); overflow-wrap: anywhere; }
+  main { padding-top: clamp(16px, 3vw, 40px); }
+  .pair { gap: 40px var(--gap); align-items: stretch; }
+  .me { padding-block: clamp(0px, 1.6vw, 24px); max-width: 460px; width: 100%; }
+  h1 + p { margin-top: 10px; color: var(--soft); }
+  form { margin-top: 24px; } label { display: block; font-weight: 700; margin: 0 0 6px; } #passRow { margin-top: 18px; }
+  input { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid #a79bbb; border-radius: 10px; padding: 11px 14px; min-height: 52px; }
+  button { font: inherit; font-weight: 700; cursor: pointer; color: #fff; background: var(--ink); border: 0; border-radius: 10px; padding: 12px 24px; min-height: 52px; }
+  button:hover { background: #43306b; } button:disabled { opacity: .65; cursor: default; } #go { width: 100%; margin-top: 22px; }
+  button.plain { color: var(--ink); background: none; padding: 0; min-height: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .links { display: flex; justify-content: space-between; gap: 0 20px; flex-wrap: wrap; margin-top: 8px; }
+  .hint { color: var(--soft); font-size: 16px; margin-top: 8px; }
+  #msg:not(:empty) { margin-top: 16px; padding: 13px 16px; background: var(--tint); border-radius: 10px; font-weight: 600; }
+  .plan { background: var(--tint); border-radius: 12px; padding: 18px 20px; margin-top: 22px; } .plan + .plan { margin-top: 10px; }
+  .plan.over { background: none; border: 1px solid var(--rule); } .plan p { color: var(--soft); }
+  .who { overflow-wrap: anywhere; } .open { margin-top: 22px; } #manage { margin-top: 18px; } #outBtn { margin-top: 14px; }
+  /* right side: a pink map when there's nothing to choose, the plans when there is */
+  .panel { background: var(--pink); border-radius: 20px; min-height: 480px; padding: 36px 40px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .panel p { margin-top: 10px; max-width: 34ch; }
+  .panel .map { position: relative; margin: auto -40px -36px; aspect-ratio: 1800 / 1000; } .panel .map > img:first-child { position: absolute; inset: 0; width: 100%; filter: brightness(0) invert(1); opacity: .75; }
+  .panel .map > img:last-child { position: absolute; width: 74px; left: 82%; top: 56%; transform: translate(-50%, -50%); }
+  #shop { padding-block: clamp(0px, 1.6vw, 24px); } #shopText { margin-top: 10px; color: var(--soft); }
+  .buy { list-style: none; margin: 22px 0 0; padding: 0; border-bottom: 2px solid var(--ink); } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 20px; border-top: 2px solid var(--ink); padding: 16px 0; } .buy b { font-size: 19px; } .buy span { color: var(--soft); } .buy i { font: 400 24px/1.2 var(--display); }
+  .buy a { background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 9px 18px; border-radius: 10px; } .buy a:hover { background: #43306b; }
+  @media (max-width: 860px) { .me { max-width: none; } .panel { min-height: 0; padding: 28px 24px; } .panel .map { margin: 20px -24px -28px; } }
 </style>
 </head>
 <body>
-<header><a class="brand" href="index.html"><img src="assets/ghost.svg" alt="">Glitch</a></header>
-<main>
+<header class="in"><a class="brand" href="index.html"><img src="assets/ghost.svg" alt="">Glitch</a><nav aria-label="Main"><a href="download.html">Download</a><a href="index.html#setup">Setup</a><a href="index.html#prices">Prices</a><a href="index.html#questions">Questions</a><a href="account.html" aria-current="page">Sign in</a></nav></header>
+<main class="in pair">
+<div class="me">
   <section id="loading"><p role="status">Checking if you’re signed in…</p></section>
 
   <section id="out" hidden>
@@ -62,18 +57,25 @@
     <h1 id="title">Your plan</h1>
     <p class="who">Signed in as <b id="who"></b></p>
     <div id="plans"></div>
-    <div class="open"><a href="download.html">Download Glitch for Mac</a><p class="hint">You change your location in the Mac app, with your iPhone plugged in. Already have it? Open it from your Applications folder, or <a class="text" href="http://127.0.0.1:8765/">go to Glitch on this Mac</a>.</p></div>
+    <div class="open"><a class="btn" href="download.html">Download Glitch for Mac</a><p class="hint">You change your location in the Mac app, with your iPhone plugged in. Already have it? Open it from your Applications folder, or <a class="text" href="http://127.0.0.1:8765/">go to Glitch on this Mac</a>.</p></div>
     <p id="manage" hidden><a id="manageLink">Change or cancel your plan</a></p>
-    <div id="shop" hidden>
-      <h2>Choose a plan</h2>
-      <p id="shopText"></p>
-      <ul class="buy" id="buy"></ul>
-    </div>
     <button class="plain" id="outBtn">Sign out</button>
   </section>
 
   <p id="msg" role="status"></p>
+</div>
+<aside class="panel" id="panel">
+  <h2 id="panelTitle">Your first move is free</h2>
+  <p id="panelText">Create an account, download the Mac app and send your iPhone anywhere.</p>
+  <div class="map" aria-hidden="true"><img src="assets/world-pink.svg" alt=""><img src="assets/ghost.svg" alt=""></div>
+</aside>
+<section id="shop" hidden>
+  <h2>Choose a plan</h2>
+  <p id="shopText"></p>
+  <ul class="buy" id="buy"></ul>
+</section>
 </main>
+<footer class="foot"><div class="in"><p>© 2026–2027 Glitch. Not affiliated with or endorsed by Apple Inc.</p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
@@ -90,7 +92,9 @@
   const MANAGE_URL = ""; // your Lemon Squeezy customer portal, e.g. https://yourstore.lemonsqueezy.com/billing
 
   const $ = id => document.getElementById(id);
-  const show = id => ["loading", "out", "in"].forEach(x => $(x).hidden = x !== id);
+  const show = id => { ["loading", "out", "in"].forEach(x => $(x).hidden = x !== id); side(false); };
+  // the right side shows the plans, or the pink map when there's nothing to choose
+  const side = shop => { $("shop").hidden = !shop; $("panel").hidden = shop; };
   const say = t => $("msg").textContent = t || "";
   const day = iso => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
   const OFFLINE = "Can’t reach the sign-in service. Check your connection and try again.";
@@ -134,8 +138,10 @@
     $("emailRow").hidden = m === "reset"; $("email").required = m !== "reset";
     $("passRow").hidden = m === "forgot"; $("pass").required = m !== "forgot"; $("pass").value = "";
     $("pass").minLength = fresh ? 8 : 0; $("pass").autocomplete = fresh ? "new-password" : "current-password"; $("passHint").hidden = !fresh;
+    $("panelTitle").textContent = "Your first move is free"; $("panelText").textContent = "Create an account, download the Mac app and send your iPhone anywhere.";
     show("out");
   }
+  ["email", "pass"].forEach(id => $(id).addEventListener("input", () => say("")));  // an old message shouldn't sit beside new details
   function problem(e) {
     if (e.code === "email_address_not_authorized") return "New accounts aren’t open yet. Please try again after launch.";
     if (e.code === "email_not_confirmed") return "Open the link in your confirmation email first, then sign in.";
@@ -156,7 +162,7 @@
       $("who").textContent = session.user.email;
       const [{ data: access, error: e1 }, { data, error: e2 }] = await Promise.all([db.rpc("my_access"),
         db.from("purchases").select("plan,status,renews_at,ends_at,purchased_at,test_mode").order("purchased_at", { ascending: false })]);
-      show("in"); $("plans").textContent = ""; $("shop").hidden = true; $("manage").hidden = true;
+      show("in"); $("plans").textContent = ""; $("manage").hidden = true;
       if (e1 || e2) { $("title").textContent = "Your plan"; return say("Couldn’t load your plan. Refresh the page to try again."); }
       const box = (name, text, live = true) => {
         const el = document.createElement("article"), h = document.createElement("h2"), t = document.createElement("p");
@@ -168,7 +174,7 @@
       data.map(card).sort((a, b) => b.live - a.live).forEach(c => $("plans").append(c.el));
       $("manage").hidden = !MANAGE_URL || !data.length;
       if (MANAGE_URL) $("manageLink").href = MANAGE_URL;
-      if (access.full) return;
+      if (access.full) { $("panelTitle").textContent = "Where to next?"; $("panelText").textContent = "Open Glitch on your Mac, pick a place, and your iPhone will be there."; return; }
 
       const open = PLANS.some(p => p.checkout);
       $("shopText").textContent = open ? "Every plan has unlimited moves and schedules." : "Every plan has unlimited moves and schedules. Plans aren’t on sale yet, so you can’t buy one today.";
@@ -183,7 +189,7 @@
         }
         return li;
       }));
-      $("shop").hidden = false;
+      side(true);
     }
 
     $("swap").addEventListener("click", () => setMode(mode === "signin" ? "signup" : "signin"));
