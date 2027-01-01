@@ -15,7 +15,7 @@
 <!-- Before launch: elements marked data-link are text, not links, until their destinations exist (see LAUNCH.md). -->
 <style>
   /* Pale tints carry the text; the bright blue is kept for the ghost's slipped ink. */
-  :root { color-scheme: light; --pink: #ffd0e8; --ink: #1f0d3d; --blue: #d3f1fa; --paper: #fff; --soft: #43345f; --rule: #eeeaf4; --deep: #2b1a4d;
+  :root { color-scheme: light; --pink: #ffd0e8; --ink: #1f0d3d; --blue: #d3f1fa; --paper: #fff; --soft: #43345f; --rule: #eeeaf4;
     --display: "Dela Gothic One", "Arial Black", sans-serif; --gut: clamp(18px, 4vw, 56px); }
   * { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; }
@@ -24,7 +24,7 @@
   h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; }
   p { margin: 0; max-width: 62ch; } p, dd { text-wrap: pretty; }
   a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
   .in { max-width: calc(1200px + 2 * var(--gut)); margin: 0 auto; padding-inline: var(--gut); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -81,12 +81,12 @@
 
 <style>
   .day { padding-block: clamp(48px, 5vw, 64px); }
-  .day .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px 56px; align-items: end; margin-bottom: 28px; }
+  .day .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px 56px; align-items: start; margin-bottom: 28px; }
   .strip { display: grid; grid-template-columns: 9fr 4fr 5fr 6fr; min-height: 140px; color: var(--ink); }
   .strip div { padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
-  .strip b { font: clamp(18px, 1.8vw, 23px)/1.15 var(--display); font-weight: 400; }
-  .strip .real { background: var(--rule); }
-  .strip .a { background: var(--blue); } .strip .b { background: var(--pink); } .strip .c { background: #6a5590; color: #fff; }
+  .strip b { font-size: 20px; font-weight: 700; }
+  .strip .real { background: #f5f3f8; }
+  .strip .a, .strip .b, .strip .c { background: var(--pink); } .strip { gap: 3px; }
   @media (max-width: 760px) { .day .top { grid-template-columns: 1fr; } .strip { grid-template-columns: 1fr; } .strip div { flex-direction: row; align-items: baseline; gap: 16px; } }
 </style>
 <section class="day">
@@ -100,13 +100,14 @@
 </section>
 
 <style>
-  .app { background: var(--deep); color: #fff; }
+  .app { background: #fff; }
   .app .in { padding-block: clamp(44px, 5vw, 60px); display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
   .app img { display: block; width: 100%; height: auto; }
-  dl { margin: 0; } dt { font-weight: 700; font-size: 18px; margin-top: 16px; } dt:first-child { margin-top: 0; } dd { margin: 2px 0 0; } .app dd { color: #f0eaf9; }
+  dl { margin: 0; } dt { font-weight: 700; font-size: 18px; margin-top: 16px; } dt:first-child { margin-top: 0; } dd { margin: 2px 0 0; } .app dd { color: var(--soft); }
   .app h2 { margin-bottom: 20px; }
   @media (max-width: 900px) { .app .in { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .app .in { padding-top: 32px; } }
+  .app .in { padding-block: 0 clamp(44px, 5vw, 60px); }
 </style>
 <section class="app"><div class="in">
   <picture><source media="(max-width: 640px)" srcset="assets/app-panel.jpg" width="804" height="1186"><img src="assets/app.jpg" width="1280" height="800" loading="lazy" alt="Glitch on a Mac. A ghost marks Istanbul on a neon map, and the side panel says the iPhone is holding Galata Tower with 2 hours 24 minutes left."></picture>
@@ -138,12 +139,13 @@
 </section>
 
 <style>
-  .prices { background: var(--blue); }
+  .prices { background: #fff; }
+  .setup { padding-bottom: 0; }
   .prices .in { padding-block: clamp(44px, 5vw, 60px); display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px 72px; align-items: start; }
   .prices h2 + p { margin-top: 20px; }
   table { width: 100%; border-collapse: collapse; } caption { text-align: left; padding-top: 18px; caption-side: bottom; }
   thead th { font-size: 16px; font-weight: 600; text-align: left; padding: 0 20px 8px 0; }
-  tbody tr { border-top: 3px solid var(--ink); } tbody tr:last-child { border-bottom: 3px solid var(--ink); }
+  tbody tr { border-top: 2px solid var(--ink); } tbody tr:last-child { border-bottom: 2px solid var(--ink); }
   tbody th, td { text-align: left; padding: 14px 20px 14px 0; vertical-align: baseline; }
   tbody th { font-size: 19px; font-weight: 700; }
   .amt { font: clamp(23px, 2.8vw, 34px)/1 var(--display); white-space: nowrap; }
