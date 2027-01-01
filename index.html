@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glitch: your iPhone, somewhere else</title>
-<meta name="claude:search" content="Product website for Glitch, a Mac app that sets an iPhone's location. Click a pale pink world map to send a ghost anywhere and the headline changes to match. Also covers scheduling, setup, planned prices and questions. Landing page, not out yet.">
+<meta name="claude:search" content="Product website for Glitch, a Mac app that sets an iPhone's location. Click a pale pink world map to send a ghost anywhere and the headline changes to match. Also covers scheduling, setup, planned prices and questions. Landing page with a download for Mac.">
 <meta name="description" content="Glitch is a Mac app that sets your iPhone's location to anywhere on Earth. Plan a day of stops, or hold one place for hours. No jailbreak.">
 <meta property="og:title" content="Glitch: your iPhone, somewhere else">
 <meta property="og:description" content="A Mac app that sets your iPhone's location to anywhere on Earth.">
@@ -50,7 +50,7 @@
   .front { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(24px, 3vw, 44px); align-items: center; padding-block: clamp(8px, 1.5vw, 20px) clamp(28px, 3.4vw, 48px); }
   .hero h1 { font-size: clamp(33px, 3.9vw, 52px); line-height: 1.06; min-height: 4.24em; display: flex; align-items: flex-end; }
   .lead { display: grid; gap: 14px; margin-top: 20px; font-size: 18px; }
-  .lead b { font-weight: 700; }
+  .dl { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; } .dl a { background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 10px; } .dl a:hover { background: #43306b; }
   .stage { position: relative; overflow: hidden; padding-top: 30px; margin-top: -14px; }
   .world { position: relative; width: 100%; aspect-ratio: 1800 / 940; cursor: crosshair; touch-action: pan-y; }
   .world img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
@@ -65,11 +65,11 @@
 <div class="hero">
   <header class="in">
     <a class="brand" href="#top" id="top"><svg aria-hidden="true"><use href="#ghost"/></svg>Glitch</a>
-    <nav aria-label="Main"><a href="#setup">Setup</a><a href="#prices">Prices</a><a href="#questions">Questions</a><a href="account.html">Sign in</a></nav>
+    <nav aria-label="Main"><a href="download.html">Download</a><a href="#setup">Setup</a><a href="#prices">Prices</a><a href="#questions">Questions</a><a href="account.html">Sign in</a></nav>
   </header>
   <div class="in front"><div>
     <h1 id="line" aria-live="polite">Your iPhone thinks it’s in Reykjavík.</h1>
-    <div class="lead"><p id="send">Glitch is a Mac app that sets your iPhone’s location. Try it: pick a spot on the map, or send the ghost to <button>Paris</button>, <button>Tokyo</button>, <button>Cairo</button>, <button>Lima</button> or <button>Sydney</button>.</p><p><b data-link="download">Not out yet.</b> Coming to Apple silicon Macs.</p></div>
+    <div class="lead"><p id="send">Glitch is a Mac app that sets your iPhone’s location. Try it: pick a spot on the map, or send the ghost to <button>Paris</button>, <button>Tokyo</button>, <button>Cairo</button>, <button>Lima</button> or <button>Sydney</button>.</p><p class="dl"><a href="download.html">Download for Mac</a> <span>Your first move is free.</span></p></div>
   </div>
   <div class="stage" id="stage">
     <div class="world" id="world"><img src="assets/world-pink.svg" alt="">
@@ -153,7 +153,7 @@
   @media (max-width: 560px) { thead { display: none; } tbody tr { display: grid; grid-template-columns: 1fr auto; padding-block: 14px; gap: 2px 12px; } tbody th, td { padding: 0; } td:last-child { grid-column: 1 / -1; } }
 </style>
 <section class="prices" id="prices"><div class="in">
-  <div><h2>Same app, three ways to pay</h2><p>Your first move is free with an account, no card needed. After that, pick a plan for unlimited moves and schedules. These are planned prices, and Glitch isn’t on sale yet.</p></div>
+  <div><h2>Same app, three ways to pay</h2><p>Your first move is free with an account, no card needed. After that, pick a plan for unlimited moves and schedules. These are planned prices, and plans aren’t on sale yet.</p></div>
   <table>
     <caption>Australian dollars, including GST where it applies.</caption>
     <thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">What you get</th></tr></thead>
@@ -185,7 +185,7 @@
     <div><dt>Will websites think I’m there too?</dt><dd>Maps and other location apps will, because they use your iPhone’s location. Websites usually go by your internet address, which Glitch doesn’t change. You’d need a VPN for that.</dd></div>
     <div><dt>What happens when I unplug?</dt><dd>Your iPhone goes back to its real location. Plug it in again and Glitch restores the place you set.</dd></div>
     <div><dt>Does it work with Windows or Android?</dt><dd>No. Glitch is for Mac and iPhone only.</dd></div>
-    <div><dt>Can I get a refund?</dt><dd>Once Glitch is on sale, you’ll have 14 days to ask for a full refund if it doesn’t work for you. Your rights under Australian Consumer Law always apply.</dd></div>
+    <div><dt>Can I get a refund?</dt><dd>Once plans are on sale, you’ll have 14 days to ask for a full refund if it doesn’t work for you. Your rights under Australian Consumer Law always apply.</dd></div>
     <div><dt>Is it open source?</dt><dd>Glitch is free software under the GNU GPL v3, and its source code comes with the download. Paying gets you the ready-to-run app, updates and support.</dd></div>
   </dl>
 </section>
