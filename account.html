@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your plan: Glitch</title>
-<meta name="claude:search" content="Account page for the Glitch Mac app. Sign in with an emailed link, no password, and see your plan, its status and when it renews or ends. White with a pink strip and a ghost.">
+<meta name="claude:search" content="Account page for the Glitch Mac app. Create an account, sign in, see your plan and choose Monthly, Yearly or Lifetime. White with a pink strip and a ghost.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/ghost.svg">
 <link rel="stylesheet" href="fonts.css">
@@ -24,7 +24,12 @@
   a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   label { display: block; font-weight: 700; margin: 26px 0 6px; }
-  .row { display: flex; gap: 10px; max-width: 560px; }
+  form { max-width: 440px; } form label { margin: 18px 0 6px; } form input { width: 100%; } form button:not(.plain) { width: 100%; margin-top: 20px; }
+  .links { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .hint { color: var(--soft); font-size: 16px; margin: 6px 0 0; }
+  .buy { list-style: none; margin: 26px 0 0; padding: 0; } .buy li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 20px; border-top: 1px solid #d9d3e4; padding: 16px 0; } .buy b { font-size: 20px; } .buy span { color: var(--soft); } .buy i { font: 400 24px/1.2 var(--display); }
+  .buy a { grid-column: 2; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 10px; text-align: center; } .buy a:hover { background: #43306b; }
+  #shop h2 { font: 400 clamp(24px, 3.6vw, 32px)/1.15 var(--display); margin: 40px 0 6px; }
   input { caret-color: var(--ink); flex: 1; font: inherit; color: var(--ink); background: #fff; border: 1.5px solid #a79bbb; border-radius: 10px; padding: 11px 14px; min-height: 52px; }
   button { font: inherit; font-weight: 700; cursor: pointer; color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 10px 20px; min-height: 52px; }
   button:hover { background: #43306b; } button:disabled { opacity: .65; cursor: default; }
@@ -34,7 +39,6 @@
   .plan h2 { font: 400 clamp(28px, 4.6vw, 42px)/1.1 var(--display); margin: 0 0 6px; } .plan p { margin: 0; }
   .plan.over { background: none; border: 1px solid #d9d3e4; }
   .who { color: var(--soft); overflow-wrap: anywhere; }
-  @media (max-width: 480px) { .row { flex-direction: column; } .row input { flex: none; } }
 </style>
 </head>
 <body>
@@ -43,12 +47,13 @@
   <section id="loading"><p role="status">Checking if you’re signed in…</p></section>
 
   <section id="out" hidden>
-    <h1>See your plan</h1>
-    <p>Enter the email you used to buy Glitch. We’ll send you a link that signs you in, so there’s no password to remember.</p>
-    <p><b>Glitch isn’t on sale yet</b>, so there are no plans to show for now.</p>
+    <h1 id="formTitle">Sign in</h1>
+    <p id="formText"></p>
     <form id="form">
-      <label for="email">Email</label>
-      <div class="row"><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><button id="sendBtn">Email me a link</button></div>
+      <div id="emailRow"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div id="passRow"><label for="pass" id="passLabel">Password</label><input id="pass" type="password" autocomplete="current-password" required><p class="hint" id="passHint" hidden>At least 8 characters.</p></div>
+      <button id="go">Sign in</button>
+      <div class="links"><button type="button" class="plain" id="swap">Create an account</button><button type="button" class="plain" id="forgot">Forgot password?</button></div>
     </form>
   </section>
 
@@ -57,6 +62,11 @@
     <p class="who">Signed in as <b id="who"></b></p>
     <div id="plans"></div>
     <p id="manage" hidden><a id="manageLink">Change or cancel your plan</a></p>
+    <div id="shop" hidden>
+      <h2>Choose a plan</h2>
+      <p id="shopText"></p>
+      <ul class="buy" id="buy"></ul>
+    </div>
     <button class="plain" id="outBtn">Sign out</button>
   </section>
 
@@ -69,6 +79,12 @@
   // Both values are meant to be public: the database only ever shows people their own plan.
   const SUPABASE_URL = "https://ebsfwqxhorscirqfjohd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_l1CYh-QxcKEYI_9dNWZA3g_KCORWa6M";
+  // Lemon Squeezy checkout links (product > Share). A plan can be bought as soon as its link is filled in.
+  const PLANS = [
+    { name: "Monthly", price: "A$12.99", text: "1 Mac. Cancel any time.", checkout: "" },
+    { name: "Yearly", price: "A$49", text: "2 Macs. Cancel any time.", checkout: "" },
+    { name: "Lifetime", price: "A$99", text: "2 Macs. Pay once, updates included.", checkout: "" },
+  ];
   const MANAGE_URL = ""; // your Lemon Squeezy customer portal, e.g. https://yourstore.lemonsqueezy.com/billing
 
   const $ = id => document.getElementById(id);
@@ -100,47 +116,102 @@
     return { live, el };
   }
 
-  if (!window.supabase) { show("out"); $("sendBtn").disabled = true; say(OFFLINE); }
+  // one form, four jobs
+  const MODES = {
+    signin: { title: "Sign in", text: "See your plan, or get one.", go: "Sign in", swap: "Create an account" },
+    signup: { title: "Create your account", text: "Your first move is free. No card needed.", go: "Create account", swap: "I already have an account" },
+    forgot: { title: "Reset your password", text: "We’ll email you a link to choose a new one.", go: "Email me a link", swap: "Back to sign in" },
+    reset: { title: "Choose a new password", text: "You’ll use it here and in the Glitch app.", go: "Save password", swap: "" },
+  };
+  let mode = "signin";
+  function setMode(m) {
+    mode = m; say("");
+    const t = MODES[m], fresh = m === "signup" || m === "reset";
+    $("formTitle").textContent = t.title; $("formText").textContent = t.text; $("go").textContent = t.go;
+    $("swap").textContent = t.swap; $("swap").hidden = !t.swap; $("forgot").hidden = m !== "signin";
+    $("emailRow").hidden = m === "reset"; $("email").required = m !== "reset";
+    $("passRow").hidden = m === "forgot"; $("pass").required = m !== "forgot"; $("pass").value = "";
+    $("pass").minLength = fresh ? 8 : 0; $("pass").autocomplete = fresh ? "new-password" : "current-password"; $("passHint").hidden = !fresh;
+    show("out");
+  }
+  function problem(e) {
+    if (e.code === "email_address_not_authorized") return "New accounts aren’t open yet. Please try again after launch.";
+    if (e.code === "email_not_confirmed") return "Open the link in your confirmation email first, then sign in.";
+    if (e.code === "invalid_credentials") return "That email and password don’t match.";
+    if (e.code === "user_already_exists" || e.code === "email_exists") return "That email already has an account. Sign in instead.";
+    if (e.code === "weak_password") return "That password is too easy to guess. Try a longer one.";
+    if (e.code === "same_password") return "That’s already your password. Choose a different one.";
+    if (e.status === 429) return "Too many tries. Wait a few minutes, then try again.";
+    return e.status ? "That didn’t work. Please try again in a few minutes." : OFFLINE;
+  }
+
+  if (!window.supabase) { setMode("signin"); $("go").disabled = true; say(OFFLINE); }
   else {
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     async function render(session) {
-      if (!session) return show("out");
+      if (!session) return setMode(location.hash === "#forgot" ? "forgot" : "signin");
       $("who").textContent = session.user.email;
-      const { data, error } = await db.from("purchases").select("plan,status,renews_at,ends_at,purchased_at,test_mode").order("purchased_at", { ascending: false });
-      show("in");
-      $("plans").textContent = "";
-      if (error) { $("title").textContent = "Your plan"; return say("Couldn’t load your plan. Refresh the page to try again."); }
-      const cards = data.map(card).sort((a, b) => b.live - a.live);
-      $("title").textContent = cards.some(c => c.live) ? "Your plan" : "No active plan";
-      cards.forEach(c => $("plans").append(c.el));
-      if (!cards.length) {
-        const p = document.createElement("p");
-        p.textContent = "We can’t find a purchase for this email. Once you buy Glitch, your plan will show here. If you used a different email, sign out and try that one.";
-        $("plans").append(p);
-      }
-      $("manage").hidden = !MANAGE_URL || !cards.length;
+      const [{ data: access, error: e1 }, { data, error: e2 }] = await Promise.all([db.rpc("my_access"),
+        db.from("purchases").select("plan,status,renews_at,ends_at,purchased_at,test_mode").order("purchased_at", { ascending: false })]);
+      show("in"); $("plans").textContent = ""; $("shop").hidden = true; $("manage").hidden = true;
+      if (e1 || e2) { $("title").textContent = "Your plan"; return say("Couldn’t load your plan. Refresh the page to try again."); }
+      const box = (name, text, live = true) => {
+        const el = document.createElement("article"), h = document.createElement("h2"), t = document.createElement("p");
+        el.className = "plan" + (live ? "" : " over"); h.textContent = name; t.textContent = text; el.append(h, t); return el;
+      };
+      $("title").textContent = "Your plan";
+      if (access.owner) $("plans").append(box("Owner", "Everything is unlocked, with nothing to pay. Sign in to the Glitch app with this email and password."));
+      else if (!access.full) $("plans").append(box("Free", access.free_left ? "1 free move left. Sign in to the Glitch app to use it." : "You’ve used your free move. Choose a plan to keep moving."));
+      data.map(card).sort((a, b) => b.live - a.live).forEach(c => $("plans").append(c.el));
+      $("manage").hidden = !MANAGE_URL || !data.length;
       if (MANAGE_URL) $("manageLink").href = MANAGE_URL;
+      if (access.full) return;
+
+      const open = PLANS.some(p => p.checkout);
+      $("shopText").textContent = open ? "Every plan has unlimited moves and schedules." : "Every plan has unlimited moves and schedules. Glitch isn’t on sale yet, so you can’t buy one today.";
+      $("buy").replaceChildren(...PLANS.map(p => {
+        const li = document.createElement("li"), b = document.createElement("b"), price = document.createElement("i"), t = document.createElement("span");
+        b.textContent = p.name; price.textContent = p.price; t.textContent = p.text; li.append(b, price, t);
+        if (p.checkout) {
+          // the account id ties the purchase to this account, even if they pay with another email
+          const url = new URL(p.checkout), a = document.createElement("a");
+          url.searchParams.set("checkout[email]", session.user.email); url.searchParams.set("checkout[custom][user_id]", session.user.id);
+          a.href = url; a.textContent = `Get ${p.name}`; li.append(a);
+        }
+        return li;
+      }));
+      $("shop").hidden = false;
     }
 
+    $("swap").addEventListener("click", () => setMode(mode === "signin" ? "signup" : "signin"));
+    $("forgot").addEventListener("click", () => setMode("forgot"));
     $("form").addEventListener("submit", async e => {
       e.preventDefault();
-      const email = $("email").value.trim();
-      $("sendBtn").disabled = true; say("Sending…");
-      const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-      $("sendBtn").disabled = false;
-      if (!error) say(`Check ${email} for your sign-in link. Open it on this device.`);
-      else if (error.code === "email_address_not_authorized") say("Sign-in emails aren’t switched on for customers yet. Please try again after launch.");
-      else if (error.status === 429) say("Too many tries. Wait a few minutes, then ask for a new link.");
-      else say(error.status ? "Couldn’t send the link. Check the email address and try again." : OFFLINE);
+      const email = $("email").value.trim(), password = $("pass").value, here = location.origin + location.pathname, was = mode;
+      $("go").disabled = true; say("One moment…");
+      const { data, error } = was === "signin" ? await db.auth.signInWithPassword({ email, password })
+        : was === "signup" ? await db.auth.signUp({ email, password, options: { emailRedirectTo: here } })
+        : was === "forgot" ? await db.auth.resetPasswordForEmail(email, { redirectTo: here })
+        : await db.auth.updateUser({ password });
+      $("go").disabled = false;
+      if (error) return say(problem(error));
+      say("");
+      if (was === "forgot") return say(`If ${email} has an account, a link is on its way.`);
+      if (was === "signup" && !data.session) { setMode("signin"); return say(`We’ve emailed ${email}. Open the link in it to finish.`); }
+      const { data: now } = await db.auth.getSession();
+      await render(now.session);
+      if (was === "reset") say("Your new password is saved.");
     });
-    $("outBtn").addEventListener("click", async () => { await db.auth.signOut({ scope: "local" }); say("You’re signed out."); show("out"); });
+    $("outBtn").addEventListener("click", async () => { await db.auth.signOut({ scope: "local" }); setMode("signin"); say("You’re signed out."); });
 
-    const linkFailed = /error_code=|error=/.test(location.hash);
-    db.auth.getSession().then(({ data }) => {
-      if (linkFailed && !data.session) { say("That link has expired or was already used. Ask for a new one."); history.replaceState(null, "", location.pathname); }
-      return render(data.session);
-    }).catch(() => { show("out"); say(OFFLINE); });
+    const linkFailed = /error_code=|error=/.test(location.hash), resetting = /type=recovery/.test(location.hash);
+    db.auth.getSession().then(async ({ data }) => {
+      if (data.session && resetting) return setMode("reset");
+      if (linkFailed) history.replaceState(null, "", location.pathname);
+      await render(data.session);
+      if (linkFailed && !data.session) say("That link has expired or was already used. Ask for a new one.");
+    }).catch(() => { setMode("signin"); say(OFFLINE); });
   }
 }
 </script>
